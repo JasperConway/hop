@@ -295,7 +295,7 @@ public class GoActivity extends Activity implements LocationListener {
         }
 
         // buses run above ground: buzz by GPS as you get close, whatever the clock says
-        if (s.kind == RIDE && !alerted.contains(s)) {
+        if (s.kind == RIDE && !alerted.contains(s) && buzzOn(this)) {
             float m = metresTo(s.leg.toLat, s.leg.toLon);
             if (m >= 0 && m < 450) {
                 alerted.add(s);
@@ -349,6 +349,10 @@ public class GoActivity extends Activity implements LocationListener {
             }
             t = s.end;
         }
+    }
+
+    static boolean buzzOn(Context c) {
+        return c.getSharedPreferences("hop", Context.MODE_PRIVATE).getBoolean("goBuzz", true);
     }
 
     private static long ride(Tfl.Leg l) {
@@ -410,7 +414,7 @@ public class GoActivity extends Activity implements LocationListener {
                 int n = Math.max(1, l.stopNames.size());
                 title.setText("Get off at " + JourneyActivity.nice(l.to));
                 detail.setText(n + (n == 1 ? " stop" : " stops") + " · about " + JourneyActivity.clock(s.end)
-                        + (alerted.contains(s) ? "" : " · we'll buzz you before"));
+                        + (alerted.contains(s) || !buzzOn(this) ? "" : " · we'll buzz you before"));
                 setCount(mins, "min");
                 break;
             }
@@ -515,6 +519,11 @@ public class GoActivity extends Activity implements LocationListener {
     /** One alarm per ride, a minute or so before you get there, so it still works with the screen off. */
     private void scheduleAlarms(long now) {
         AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (!buzzOn(this)) {
+            for (int i = 0; i < steps.size(); i++) cancelAlarm(this, i);
+            alarmAt.clear();
+            return;
+        }
         for (int i = current; i < steps.size(); i++) {
             Step s = steps.get(i);
             if (s.kind != RIDE || alerted.contains(s)) continue;

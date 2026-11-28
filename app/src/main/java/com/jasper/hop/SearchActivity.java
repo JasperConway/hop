@@ -348,7 +348,8 @@ public class SearchActivity extends Activity {
         list.removeAllViews();
         String q = field.getText().toString().trim();
         boolean empty = q.length() < 2;
-        label.setText(savingAs != null ? Store.display(this, savingAs) : isFrom ? "Start" : "End");
+        String forced = getIntent().getStringExtra("label");
+        label.setText(savingAs != null ? Store.display(this, savingAs) : forced != null ? forced : isFrom ? "Start" : "End");
         field.setHint(savingAs != null ? "Search for its address" : "");
         clear.setVisibility(q.length() > 0 ? View.VISIBLE : View.GONE);
         swap.setVisibility(q.length() == 0 && savingAs == null ? View.VISIBLE : View.GONE);

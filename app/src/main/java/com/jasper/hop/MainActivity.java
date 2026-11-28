@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
         gbg.setStroke(Math.max(1, Ui.dp(this, 1)), 0xFFD5D8DD);
         gear.setBackground(gbg);
         gear.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { settings(); }
+            @Override public void onClick(View v) { startActivity(new android.content.Intent(MainActivity.this, SettingsActivity.class)); }
         });
         android.widget.FrameLayout.LayoutParams glp = new android.widget.FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44));
         glp.leftMargin = Ui.dp(this, 10);
@@ -374,35 +374,6 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             }
         }).start();
-    }
-
-    private void settings() {
-        new AlertDialog.Builder(this)
-                .setTitle("Settings")
-                .setItems(new String[]{"Set home", "Set " + Store.inSentence(this), "Change what \u201C" + Store.secondLabel(this) + "\u201D is", "Clear saved map tiles", "Check for updates", "About Hop"}, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int which) {
-                        if (which == 0) askPlace(HOME);
-                        else if (which == 1) askPlace(WORK);
-                        else if (which == 2) chooseSecondPlace(MainActivity.this, new Runnable() {
-                            @Override public void run() { refreshWork(); }
-                        });
-                        else if (which == 3) {
-                            java.io.File dir = new java.io.File(getCacheDir(), "map-tiles");
-                            java.io.File[] fs = dir.listFiles();
-                            if (fs != null) for (java.io.File f : fs) f.delete();
-                            Toast.makeText(MainActivity.this, "Map tiles cleared", Toast.LENGTH_SHORT).show();
-                        } else if (which == 4) {
-                            Updater.checkNow(MainActivity.this);
-                        } else {
-                            new AlertDialog.Builder(MainActivity.this)
-                                    .setTitle("Hop " + Updater.currentName(MainActivity.this))
-                                    .setMessage("Live times, routes and line status from TfL open data.\n\nMap tiles powered by Esri (Esri, HERE, Garmin, \u00A9 OpenStreetMap contributors). Place search by Photon (komoot). Postcodes from postcodes.io.")
-                                    .setPositiveButton("OK", null)
-                                    .show();
-                        }
-                    }
-                })
-                .show();
     }
 
     // ---------- Home / Work / Places ----------

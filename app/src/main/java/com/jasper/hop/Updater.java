@@ -45,7 +45,7 @@ final class Updater {
     static void checkSoon(final Activity a) {
         final SharedPreferences p = a.getSharedPreferences("updater", Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        if (now - p.getLong("checked", 0) < AUTO_EVERY) return;
+        if (!p.getBoolean("auto", true) || now - p.getLong("checked", 0) < AUTO_EVERY) return;
         p.edit().putLong("checked", now).apply();
         check(a, false);
     }

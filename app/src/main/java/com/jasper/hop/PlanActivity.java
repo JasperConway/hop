@@ -48,6 +48,7 @@ public class PlanActivity extends Activity {
     private int filter;
 
     private TextView startText, endText, whenPill;
+    private ImageView startFace;
     private LinearLayout body;
     private final List<TextView> filterViews = new ArrayList<>();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -162,6 +163,12 @@ public class PlanActivity extends Activity {
         r.setBackground(Ui.pressable(this, 0x00000000, 0xFF2C4F6F, 10));
         TextView l = Ui.text(this, label, 13, 0xFFB9CDE0, true);
         r.addView(l, new LinearLayout.LayoutParams(Ui.dp(this, 46), -2));
+        if (isFrom) {
+            startFace = new ImageView(this);
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
+            fl.rightMargin = Ui.dp(this, 8);
+            r.addView(startFace, fl);
+        }
         TextView v = Ui.text(this, "", 16, 0xFFFFFFFF, true);
         v.setSingleLine(true);
         v.setEllipsize(TextUtils.TruncateAt.END);
@@ -192,6 +199,9 @@ public class PlanActivity extends Activity {
 
     private void showPlaces() {
         startText.setText(Store.display(this, fromName));
+        android.graphics.Bitmap face = MY_LOCATION.equals(fromName) && fromValue == null ? Emoji.me(this) : null;
+        startFace.setImageBitmap(face);
+        startFace.setVisibility(face != null ? View.VISIBLE : View.GONE);
         endText.setText(toName == null ? "Where to?" : Store.display(this, toName));
         endText.setTextColor(toName == null ? 0xFFB9CDE0 : 0xFFFFFFFF);
     }

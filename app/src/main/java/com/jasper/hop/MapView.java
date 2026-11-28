@@ -79,6 +79,7 @@ final class MapView extends View {
     private final android.graphics.Path linePath = new android.graphics.Path();
 
     private final Paint tilePaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint tilePaintPlain = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint credit = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint letter = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -319,7 +320,18 @@ final class MapView extends View {
 
         if (route != null) drawRoute(canvas);
 
-        if (haveMe) {
+        Bitmap face = haveMe ? Emoji.me(getContext()) : null;
+        if (face != null) {
+            float x = screenX(meLon), y = screenY(meLat);
+            fill.setColor(0x2E2F80ED);
+            canvas.drawCircle(x, y, 22 * density, fill);
+            fill.setColor(0x40000000);
+            canvas.drawCircle(x, y + 1.2f * density, 15 * density, fill);
+            fill.setColor(0xFFFFFFFF);
+            canvas.drawCircle(x, y, 15 * density, fill);
+            float h = 11 * density;
+            canvas.drawBitmap(face, null, new RectF(x - h, y - h, x + h, y + h), tilePaintPlain);
+        } else if (haveMe) {
             float x = screenX(meLon), y = screenY(meLat);
             fill.setColor(0x2E2F80ED);
             canvas.drawCircle(x, y, 20 * density, fill);
